@@ -60,3 +60,8 @@ RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/ent
 EXPOSE 80
 ENTRYPOINT ["entrypoint.sh"]
 CMD ["apache2-foreground"]
+
+# Testing
+ENV APP_ENV=testing
+RUN cp .env.example .env \
+    && APP_KEY="base64:$(head -c 32 /dev/urandom | base64)" php artisan test --log-junit /app/junit.xml
