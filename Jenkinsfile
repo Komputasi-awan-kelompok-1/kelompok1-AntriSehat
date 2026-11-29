@@ -6,7 +6,7 @@ pipeline {
     }
 
     environment {
-        DOCKERHUB_CREDENTIALS = credentials('antrisehat-dockerhub')
+        DOCKERHUB_CREDENTIALS = credentials('antrisehat-credentials')
     }
 
     stages {
