@@ -19,15 +19,10 @@ pipeline {
         stage('Test') {
             steps {
                 bat 'docker build --target test -t antrisehat:test .'
-
-                script {
-                    try {
-                        bat '''
-                            docker run --rm -v "%WORKSPACE%:/reports" antrisehat:test php artisan test --log-junit /reports/junit.xml
-                        '''
-                    } finally {
-                        junit testResults: 'junit.xml', allowEmptyResults: true
-                    }
+            }
+            post {
+                always {
+                    junit 'junit.xml'
                 }
             }
         }
