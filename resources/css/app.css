@@ -6,4 +6,111 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Palet klinik: teal tenang sebagai warna utama, amber untuk status "menunggu". */
+    --color-clinic-50: #f0f8f7;
+    --color-clinic-100: #d7ece9;
+    --color-clinic-200: #aed8d2;
+    --color-clinic-300: #7cbdb4;
+    --color-clinic-400: #4c9c92;
+    --color-clinic-500: #2f8077;
+    --color-clinic-600: #23675f;
+    --color-clinic-700: #1d534c;
+    --color-clinic-800: #18413c;
+    --color-clinic-900: #123531;
+}
+
+/* ---- Komponen admin: dipakai berulang di layout, dashboard, dan halaman dokter ---- */
+@layer components {
+    .admin-shell {
+        @apply min-h-screen bg-[#f5f7f6] text-slate-800;
+    }
+
+    .admin-sidebar-link {
+        @apply flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-slate-500 transition-colors hover:bg-clinic-50 hover:text-clinic-700;
+    }
+
+    .admin-sidebar-link.is-active {
+        @apply bg-clinic-700 text-white hover:bg-clinic-700 hover:text-white;
+    }
+
+    .admin-sidebar-link.is-disabled {
+        @apply pointer-events-none text-slate-300 hover:bg-transparent;
+    }
+
+    .card {
+        @apply rounded-xl border border-slate-200 bg-white;
+    }
+
+    .btn-primary {
+        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-clinic-700 text-white hover:bg-clinic-800;
+    }
+
+    .btn-outline {
+        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-slate-300 bg-white text-slate-700 hover:bg-slate-50;
+    }
+
+    .btn-danger {
+        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-rose-600 text-white hover:bg-rose-700;
+    }
+
+    .btn-sm {
+        @apply px-2.5 py-1.5 text-xs;
+    }
+
+    .field-label {
+        @apply mb-1 block text-sm font-medium text-slate-700;
+    }
+
+    .field-input {
+        @apply w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-clinic-500 focus:outline-none focus:ring-2 focus:ring-clinic-100;
+    }
+
+    .field-error {
+        @apply mt-1 text-xs text-rose-600;
+    }
+
+    .badge-green {
+        @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium bg-emerald-50 text-emerald-700;
+    }
+
+    .badge-amber {
+        @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium bg-amber-50 text-amber-700;
+    }
+
+    .badge-slate {
+        @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium bg-slate-100 text-slate-600;
+    }
+
+    .badge-rose {
+        @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium bg-rose-50 text-rose-700;
+    }
+
+    .modal-overlay {
+        @apply fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4 py-10 backdrop-blur-[2px];
+    }
+
+    .modal-panel {
+        @apply relative w-full max-w-lg rounded-xl border border-slate-200 bg-white shadow-xl;
+    }
+
+    .data-table {
+        @apply w-full border-collapse text-left text-sm;
+    }
+
+    .data-table thead th {
+        @apply border-b border-slate-200 bg-slate-50 px-4 py-3 text-xs font-semibold tracking-normal text-slate-500;
+    }
+
+    .data-table tbody td {
+        @apply border-b border-slate-100 px-4 py-3 align-middle text-slate-700;
+    }
+
+    .data-table tbody tr:last-child td {
+        @apply border-b-0;
+    }
+
+    .icon-btn {
+        @apply inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700;
+    }
 }
