@@ -23,7 +23,7 @@ class AppointmentQuotaTest extends TestCase
     public function test_default_quota_of_schedule_is_30(): void
     {
         $schedule = $this->doctorSchedule();
-        $this->assertSame(31, $schedule->fresh()->max_quota);
+        $this->assertSame(30, $schedule->fresh()->max_quota);
     }
 
     public function test_session_accepts_exactly_30_patients_and_rejects_the_31st(): void
