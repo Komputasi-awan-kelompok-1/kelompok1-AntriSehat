@@ -19,15 +19,6 @@ pipeline {
         stage('Test') {
             steps {
                 bat 'docker build --target test -t antrisehat:test .'
-                bat 'docker rm -f temp-test 2>nul || exit 0'
-                bat 'docker create --name temp-test antrisehat:test'
-                bat 'docker cp temp-test:/app/junit.xml junit.xml'
-                bat 'docker rm temp-test'
-            }
-            post {
-                always {
-                    junit allowEmptyResults: true, testResults: 'junit.xml'
-                }
             }
         }
 
