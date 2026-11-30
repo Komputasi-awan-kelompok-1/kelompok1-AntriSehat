@@ -35,7 +35,7 @@ RUN composer dump-autoload --optimize --no-dev --no-scripts
 ############################################
 # Stage 2: test - dipakai Jenkins: docker build --target test .
 # Build SELALU selesai dan menyimpan hasil test (junit.xml + exit_code).
-# Jenkins yang membaca exit_code dan menggagalkan pipeline (quality gate).
+# Jenkins membaca junit.xml dan menggagalkan pipeline (quality gate).
 ############################################
 FROM php:${PHP_VERSION}-cli AS test
 RUN apt-get update \
@@ -49,15 +49,16 @@ RUN composer install --prefer-dist --no-interaction --no-scripts --no-autoloader
 COPY . .
 RUN composer dump-autoload --optimize
 ENV APP_ENV=testing
+# .env hanya ada di dalam image test (tidak ikut ke runtime), isinya dari .env.example
+RUN if [ -f .env.example ]; then cp .env.example .env; else touch .env; fi
 # CACHEBUST diganti tiap build supaya test selalu jalan ulang (tidak ter-cache)
 ARG CACHEBUST=0
-# APP_KEY acak khusus untuk test; test memakai SQLite in-memory (lihat phpunit.xml)
 RUN echo "test run: ${CACHEBUST}" \
     && mkdir -p /app/test-results \
     && ( APP_KEY="base64:$(head -c 32 /dev/urandom | base64)" \
          php artisan test --log-junit=/app/test-results/junit.xml ; \
          echo $? > /app/test-results/exit_code )
-
+         
 ############################################
 # Stage 3: runtime - image akhir yang di-push ke Docker Hub
 ############################################
