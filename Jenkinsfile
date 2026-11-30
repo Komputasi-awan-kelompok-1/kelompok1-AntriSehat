@@ -28,8 +28,8 @@ pipeline {
                 '''
                 script {
                     def r = junit 'junit.xml'
-                    if (r.failCount > 0) {
-                        error "Ada ${r.failCount} test gagal, pipeline dihentikan"
+                    if (r.failCount > 0 || r.passCount < 5) {
+                        error "Test bermasalah: gagal=${r.failCount}, lolos=${r.passCount}"
                     }
                 }
             }
