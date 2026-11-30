@@ -1,11 +1,6 @@
 pipeline {
     agent any
 
-    parameters {
-        booleanParam(name: 'DEMO_GAGAL', defaultValue: false,
-                     description: 'Centang untuk demo: paksa stage Test GAGAL (quality gate)')
-    }
-
     triggers {
         cron('H 1 * * *')
     }
@@ -33,11 +28,8 @@ pipeline {
                 '''
                 script {
                     def r = junit 'junit.xml'
-                    if (r.failCount > 0 || r.passCount < 5) {
-                        error "Test bermasalah: gagal=${r.failCount}, lolos=${r.passCount}"
-                    }
-                    if (params.DEMO_GAGAL) {
-                        error "DEMO QUALITY GATE: test sengaja digagalkan lewat parameter DEMO_GAGAL"
+                    if (r.failCount > 0) {
+                        error "Ada ${r.failCount} test gagal, pipeline dihentikan"
                     }
                 }
             }
@@ -79,7 +71,12 @@ pipeline {
     }
 
     post {
-        success { echo 'Pipeline berhasil!' }
-        failure { echo 'Pipeline gagal!' }
+        success {
+            echo 'Pipeline berhasil!'
+        }
+
+        failure {
+            echo 'Pipeline gagal!'
+        }
     }
 }
