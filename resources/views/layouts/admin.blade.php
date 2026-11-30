@@ -33,11 +33,10 @@
                     <svg class="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l2.5 2" stroke-linecap="round"/></svg>
                     Antrean
                 </a>
-                <span class="admin-sidebar-link is-disabled">
+                <a href="{{ route('admin.appointments') }}" class="admin-sidebar-link {{ request()->routeIs('admin.appointments') ? 'is-active' : '' }}">
                     <svg class="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="4" width="13" height="13" rx="2"/><path d="M3.5 8h13M7 2.5v3M13 2.5v3" stroke-linecap="round"/></svg>
                     Janji Temu
-                    <span class="ml-auto badge-slate text-[10px]">segera</span>
-                </span>
+                </a>
             </nav>
 
             <a href="{{ url('/') }}" class="admin-sidebar-link mt-4">

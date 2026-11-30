@@ -30,6 +30,7 @@ Route::middleware(['auth', EnsureRole::class.':admin'])
         Route::view('/', 'admin.dashboard')->name('dashboard');
         Route::view('/dokter', 'admin.doctors.index')->name('doctors');
         Route::view('/antrean', 'admin.queues.index')->name('queues');
+        Route::view('/janji-temu', 'admin.appointments')->name('appointments');
     });
 
 // ---- Halaman pasien ----
