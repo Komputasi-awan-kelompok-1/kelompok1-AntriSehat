@@ -18,7 +18,20 @@ pipeline {
 
         stage('Test') {
             steps {
-                bat 'docker build --target test -t antrisehat:test .'
+                bat '''
+                    docker build --target test --build-arg CACHEBUST=%BUILD_NUMBER% -t antrisehat:test . || exit /b 1
+                    docker rm -f antrisehat-test 2>nul
+                    docker create --name antrisehat-test antrisehat:test || exit /b 1
+                    if exist test-results rmdir /s /q test-results
+                    docker cp antrisehat-test:/app/test-results/junit.xml junit.xml || exit /b 1
+                    docker rm antrisehat-test
+                '''
+                script {
+                    def r = junit 'junit.xml'
+                    if (r.failCount > 0) {
+                        error "Ada ${r.failCount} test gagal, pipeline dihentikan"
+                    }
+                }
             }
         }
 
