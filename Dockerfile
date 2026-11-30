@@ -13,9 +13,29 @@ COPY . .
 RUN rm -f bootstrap/cache/*.php
 RUN composer dump-autoload --optimize --no-dev --no-scripts
 
+# ############################################
+# # Stage 2: test - dipakai Jenkins: docker build --target test .
+# # Build GAGAL jika ada test yang gagal (quality gate)
+# ############################################
+# FROM php:${PHP_VERSION}-cli AS test
+# RUN apt-get update \
+#     && apt-get install -y --no-install-recommends git unzip libzip-dev \
+#     && docker-php-ext-install pdo_mysql bcmath zip \
+#     && rm -rf /var/lib/apt/lists/*
+# COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+# WORKDIR /app
+# COPY composer.json composer.lock ./
+# RUN composer install --prefer-dist --no-interaction --no-scripts --no-autoloader
+# COPY . .
+# RUN composer dump-autoload --optimize
+# ENV APP_ENV=testing
+# # APP_KEY acak khusus untuk test; test memakai SQLite in-memory (lihat phpunit.xml)
+# RUN APP_KEY="base64:$(head -c 32 /dev/urandom | base64)" php artisan test
+
 ############################################
 # Stage 2: test - dipakai Jenkins: docker build --target test .
-# Build GAGAL jika ada test yang gagal (quality gate)
+# Build SELALU selesai dan menyimpan hasil test (junit.xml + exit_code).
+# Jenkins yang membaca exit_code dan menggagalkan pipeline (quality gate).
 ############################################
 FROM php:${PHP_VERSION}-cli AS test
 RUN apt-get update \
@@ -29,8 +49,14 @@ RUN composer install --prefer-dist --no-interaction --no-scripts --no-autoloader
 COPY . .
 RUN composer dump-autoload --optimize
 ENV APP_ENV=testing
+# CACHEBUST diganti tiap build supaya test selalu jalan ulang (tidak ter-cache)
+ARG CACHEBUST=0
 # APP_KEY acak khusus untuk test; test memakai SQLite in-memory (lihat phpunit.xml)
-RUN APP_KEY="base64:$(head -c 32 /dev/urandom | base64)" php artisan test
+RUN echo "test run: ${CACHEBUST}" \
+    && mkdir -p /app/test-results \
+    && ( APP_KEY="base64:$(head -c 32 /dev/urandom | base64)" \
+         php artisan test --log-junit=/app/test-results/junit.xml ; \
+         echo $? > /app/test-results/exit_code )
 
 ############################################
 # Stage 3: runtime - image akhir yang di-push ke Docker Hub

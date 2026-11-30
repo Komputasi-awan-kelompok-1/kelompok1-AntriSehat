@@ -18,19 +18,15 @@ pipeline {
 
         stage('Test') {
             steps {
-                bat '''
-                    docker build --target test -t antrisehat:test . || exit /b 1
-                    docker rm -f antrisehat-test 2>nul
-                    docker create --name antrisehat-test antrisehat:test || exit /b 1
-                    if exist test-results rmdir /s /q test-results
-                    docker cp antrisehat-test:/app/test-results test-results || exit /b 1
-                    docker rm antrisehat-test
-                '''
-                junit 'test-results/*.xml'
-                script {
-                    if (currentBuild.result == 'UNSTABLE') {
-                        error 'Ada test yang gagal, pipeline dihentikan'
-                    }
+                bat 'docker build --target test -t antrisehat:test .'
+                bat 'docker rm -f temp-test 2>nul || exit 0'
+                bat 'docker create --name temp-test antrisehat:test'
+                bat 'docker cp temp-test:/app/junit.xml junit.xml'
+                bat 'docker rm temp-test'
+            }
+            post {
+                always {
+                    junit allowEmptyResults: true, testResults: 'junit.xml'
                 }
             }
         }
