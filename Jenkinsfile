@@ -20,11 +20,6 @@ pipeline {
             steps {
                 bat 'docker build --target test -t antrisehat:test .'
             }
-            post {
-                always {
-                    junit 'junit.xml'
-                }
-            }
         }
 
         stage('Build Image') {
