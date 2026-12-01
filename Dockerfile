@@ -85,6 +85,7 @@ RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-av
 
 WORKDIR /var/www/html
 COPY --from=vendor /app ./
+COPY --from=assets /app/public/build ./public/build
 RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R ug+rwX storage bootstrap/cache
@@ -95,6 +96,3 @@ RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/ent
 EXPOSE 80
 ENTRYPOINT ["entrypoint.sh"]
 CMD ["apache2-foreground"]
-
-COPY --from=vendor /app ./
-COPY --from=assets /app/public/build ./public/build
