@@ -14,3 +14,5 @@ compose.yaml
 Dockerfile
 *.md
 bootstrap/cache/*.php
+public/hot
+public/build

@@ -33,6 +33,14 @@ RUN composer dump-autoload --optimize --no-dev --no-scripts
 # RUN APP_KEY="base64:$(head -c 32 /dev/urandom | base64)" php artisan test
 
 ############################################
+# Stage: assets - build CSS/JS dengan Vite
+############################################
+FROM node:22-slim AS assets
+WORKDIR /app
+COPY --from=vendor /app ./
+RUN npm ci && npm run build
+
+############################################
 # Stage 2: test - dipakai Jenkins: docker build --target test .
 # Build SELALU selesai dan menyimpan hasil test (junit.xml + exit_code).
 # Jenkins membaca junit.xml dan menggagalkan pipeline (quality gate).
@@ -87,3 +95,6 @@ RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/ent
 EXPOSE 80
 ENTRYPOINT ["entrypoint.sh"]
 CMD ["apache2-foreground"]
+
+COPY --from=vendor /app ./
+COPY --from=assets /app/public/build ./public/build
