@@ -96,6 +96,3 @@ RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/ent
 EXPOSE 80
 ENTRYPOINT ["entrypoint.sh"]
 CMD ["apache2-foreground"]
-
-# COPY --from=vendor /app ./
-
