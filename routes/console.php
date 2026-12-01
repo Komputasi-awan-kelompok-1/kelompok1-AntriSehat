@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Schedule;
 // Penomoran sendiri tidak bergantung pada job ini (dihitung per tanggal),
 // sehingga hari baru tetap mulai dari 1 walaupun scheduler sempat mati.
 Schedule::command('antrian:reset-harian')
-    ->dailyAt('00:00')
+    ->everyMinute()
     ->timezone(config('antrisehat.timezone'))
     ->withoutOverlapping(10)
     ->onOneServer()
