@@ -39,7 +39,7 @@ class AppointmentQuotaTest extends TestCase
             ->assertStatus(409)
             ->assertJson(['code' => 'QUOTA_FULL']);
 
-        $this->assertSame(31, Appointment::where('schedule_id', $schedule->id)->count());
+        $this->assertSame(30, Appointment::where('schedule_id', $schedule->id)->count());
     }
 
     public function test_quota_is_per_session_per_date(): void
