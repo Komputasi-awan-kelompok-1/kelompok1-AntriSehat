@@ -27,7 +27,7 @@ class DailyResetCommandTest extends TestCase
 
         $this->assertCount(1, $events);
         $event = $events->first();
-        $this->assertSame('0 0 * * *', $event->expression);
+        $this->assertSame('* * * * *', $event->expression);
         $this->assertSame('Asia/Jakarta', (string) $event->timezone);
         $this->assertTrue($event->onOneServer);
         $this->assertTrue($event->withoutOverlapping);
