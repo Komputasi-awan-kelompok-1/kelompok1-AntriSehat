@@ -66,7 +66,7 @@ RUN echo "test run: ${CACHEBUST}" \
     && ( APP_KEY="base64:$(head -c 32 /dev/urandom | base64)" \
          php artisan test --log-junit=/app/test-results/junit.xml ; \
          echo $? > /app/test-results/exit_code )
-         
+
 ############################################
 # Stage 3: runtime - image akhir yang di-push ke Docker Hub
 ############################################
@@ -85,6 +85,7 @@ RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-av
 
 WORKDIR /var/www/html
 COPY --from=vendor /app ./
+COPY --from=assets /app/public/build ./public/build
 RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R ug+rwX storage bootstrap/cache
@@ -96,5 +97,5 @@ EXPOSE 80
 ENTRYPOINT ["entrypoint.sh"]
 CMD ["apache2-foreground"]
 
-COPY --from=vendor /app ./
-COPY --from=assets /app/public/build ./public/build
+# COPY --from=vendor /app ./
+
