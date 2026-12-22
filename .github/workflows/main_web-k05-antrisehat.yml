@@ -1,28 +1,25 @@
-# Build dan deploy AntriSehat (Laravel) ke Azure App Service — Tugas Besar 2 K05.
-# Mengikuti pola workflow hasil Deployment Center, ditambah: test sebagai quality gate
-# dan build aset Vite (public/build tidak ikut repository).
+# Docs for the Azure Web Apps Deploy action: https://github.com/Azure/webapps-deploy
+# More GitHub Actions for Azure: https://github.com/Azure/actions
 #
-# Prasyarat: secret repository AZURE_WEBAPP_PUBLISH_PROFILE berisi publish profile
-# Web App. Selama secret belum ada, job deploy dilewati (build + test tetap jalan).
+# Workflow ini dibuat oleh Azure Deployment Center, lalu disesuaikan untuk AntriSehat:
+# - PHP 8.4 (composer.lock memuat paket yang menuntut PHP >= 8.4.1)
+# - test dijalankan sebagai quality gate sebelum artifact dibuat
+# - aset Vite dibangun di sini karena public/build tidak ikut repository
+# - artifact dikemas sebagai zip tanpa file yang tidak dibutuhkan App Service
 
 name: Build and deploy PHP app to Azure Web App - web-k05-antrisehat
 
 on:
   push:
     branches:
-      - main
+      - 'main'
   workflow_dispatch:
-
-env:
-  AZURE_WEBAPP_NAME: web-k05-antrisehat
-  PHP_VERSION: '8.3'
-  NODE_VERSION: '22'
 
 jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: read #This is required for actions/checkout
 
     steps:
       - uses: actions/checkout@v4
@@ -30,79 +27,69 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: ${{ env.PHP_VERSION }}
+          php-version: '8.4'
           extensions: mbstring, pdo_mysql, pdo_sqlite, bcmath
           coverage: none
 
-      - name: Install dependency (termasuk dev) untuk test
-        run: composer install --prefer-dist --no-progress --no-interaction
+      - name: Check if composer.json exists
+        id: check_files
+        uses: andstor/file-existence-action@v1
+        with:
+          files: 'composer.json'
 
-      - name: Jalankan test (SQLite in-memory, lihat phpunit.xml)
+      - name: Run composer install if composer.json exists
+        if: steps.check_files.outputs.files_exists == 'true'
+        run: composer validate --no-check-publish && composer install --prefer-dist --no-progress
+
+      - name: Run tests (SQLite in-memory, lihat phpunit.xml)
         run: |
           cp .env.example .env
           php artisan key:generate
           php artisan test
           rm .env
 
-      - name: Install dependency produksi
-        run: composer install --no-dev --prefer-dist --no-progress --no-interaction --optimize-autoloader
+      - name: Install production dependencies only
+        run: composer install --no-dev --prefer-dist --no-progress --optimize-autoloader
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version: '22'
           cache: npm
 
-      - name: Build aset Vite
+      - name: Build Vite assets
         run: |
           npm ci
           npm run build
           rm -rf node_modules
 
-      - name: Zip artifact
+      - name: Zip artifact for deployment
         run: zip -r -q release.zip . -x '.git/*' '.github/*' 'tests/*' 'docker/*' 'Dockerfile' 'compose.yaml' 'Jenkinsfile*' '.env*'
 
-      - name: Upload artifact
+      - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
         with:
           name: php-app
           path: release.zip
-          retention-days: 3
 
   deploy:
     runs-on: ubuntu-latest
     needs: build
-    permissions:
-      contents: read
-    env:
-      PUBLISH_PROFILE: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
 
     steps:
-      - name: Cek secret publish profile
-        id: guard
-        run: |
-          if [ -z "$PUBLISH_PROFILE" ]; then
-            echo "::warning::Secret AZURE_WEBAPP_PUBLISH_PROFILE belum diisi; deploy dilewati."
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Download artifact
-        if: steps.guard.outputs.ready == 'true'
+      - name: Download artifact from build job
         uses: actions/download-artifact@v4
         with:
           name: php-app
 
-      - name: Unzip artifact
-        if: steps.guard.outputs.ready == 'true'
+      - name: Unzip artifact for deployment
         run: unzip -q release.zip && rm release.zip
 
-      - name: Deploy ke Azure Web App
-        if: steps.guard.outputs.ready == 'true'
+      - name: 'Deploy to Azure Web App'
         uses: azure/webapps-deploy@v3
+        id: deploy-to-webapp
         with:
-          app-name: ${{ env.AZURE_WEBAPP_NAME }}
-          slot-name: Production
+          app-name: 'web-k05-antrisehat'
+          slot-name: 'Production'
           package: .
-          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_C5757A490E484716B954ABEE41AA3355 }}
