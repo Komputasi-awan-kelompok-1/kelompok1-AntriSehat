@@ -10,6 +10,7 @@ use App\Services\QueueService;
 use App\Support\ClinicClock;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class QueueController extends Controller
 {
@@ -61,6 +62,33 @@ class QueueController extends Controller
     public function cancel(QueueTicket $ticket): JsonResponse
     {
         return response()->json(['data' => $this->queues->cancel($ticket)]);
+    }
+
+    /**
+     * POST /api/queues/reset-daily (staf) — reset antrean harian lewat HTTP.
+     *
+     * Dipanggil Azure Functions (Timer trigger) tiap 00.00 WIB. Logikanya sama
+     * dengan `php artisan antrian:reset-harian`: menutup tiket hari-hari
+     * sebelumnya yang menggantung. Idempoten — panggilan kedua tidak mengubah apa pun,
+     * dan tiket hari ini tidak pernah tersentuh.
+     */
+    public function resetDaily(): JsonResponse
+    {
+        $today = ClinicClock::today();
+        $result = $this->queues->closeStaleTickets($today);
+
+        Log::info('Reset antrean harian lewat HTTP selesai', ['date' => $today] + $result);
+
+        return response()->json([
+            'message' => 'Reset antrean harian selesai.',
+            'data' => [
+                'date' => $today,
+                'timezone' => ClinicClock::timezone(),
+                'cancelled' => $result['cancelled'],
+                'finished' => $result['finished'],
+                'executed_at' => ClinicClock::now()->toIso8601String(),
+            ],
+        ])->header('Cache-Control', 'no-store');
     }
 
     /** GET /api/display[?poly=] — layar antrean live, publik. */
