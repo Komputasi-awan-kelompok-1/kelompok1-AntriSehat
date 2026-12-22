@@ -16,6 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias(['staff' => EnsureStaffToken::class]);
+
+        // Azure App Service (dan reverse proxy lain) mengakhiri TLS di depan aplikasi.
+        // Tanpa ini Laravel mengira request datang lewat http, sehingga URL aset
+        // ditulis http:// dan diblokir browser sebagai mixed content.
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions) {
         // API selalu membalas JSON (termasuk error validasi 422 & 404), tanpa redirect.
