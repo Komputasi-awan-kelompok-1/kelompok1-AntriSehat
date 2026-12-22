@@ -101,6 +101,67 @@ Catatan: `phpunit.xml` memakai SQLite memori sebagai default; variabel `DB_*` ya
 
 ## 6. Hasil verifikasi (di lingkungan penyusun)
 
+
+# Tugas Besar 2 - Microsoft Azure
+
+## Identitas Proyek
+- Studi kasus: K05 - AntriSehat
+- Mata kuliah: Komputasi Awan
+- Semester: Ganjil 2026/2027
+- Framework: Laravel 13
+- Database: MySQL
+
+## Kesiapan Azure
+- Subscription: Azure for Students
+- Pemilik subscription: [Nama anggota pemilik]
+- Sisa kredit: [Isi sisa kredit pemilik]
+- Resource Group: rg-k01-antrisehat
+- Region utama: Japan East
+
+### Allowed Regions
+- Japan East
+- Malaysia West
+- East Asia
+- Australia East
+- India South Central
+
+## Resource Governance
+- Tag kelompok: K05
+- Tag matakuliah: komputasi-awan
+- IAM Role: Contributor
+- Monthly budget: USD 10
+- Budget alerts: 50% dan 90%
+
+## Rencana Deployment
+
+### IaaS
+- Azure Virtual Machine Ubuntu
+- Docker Compose
+- Docker Hub
+- MySQL Container
+
+### PaaS
+- Azure App Service Linux F1
+- PHP Runtime
+- Azure Database for MySQL Flexible Server
+- GitHub Actions CI/CD
+
+### Azure Challenge
+Azure Functions Timer Trigger untuk reset
+antrean harian pada pukul 00.00 WIB.
+
+## Progress Minggu Pertama
+- [x] Resource Group
+- [x] IAM Contributor
+- [x] Resource Group Tags
+- [x] Storage Account deployment test
+- [x] Storage Account cleanup
+- [x] Budget Alert
+- [x] Allowed Regions verification
+- [ ] Verifikasi SKU dan kuota layanan
+- [ ] Dokumentasi akhir kesiapan Azure
+
+
 - Laravel 11.57.1, PHP 8.3, PHPUnit 10.5: 63 test / 300 assertion lulus di SQLite dan di MariaDB 10.11.
 - `migrate:fresh --seed` di MariaDB berhasil; seeder dijalankan dua kali tanpa duplikasi.
 - Uji paralel ke server nyata: 60 booking serentak ke sesi berkuota 30 -> tepat 30 berhasil, 30 ditolak 409; 3x80 pengambilan nomor serentak -> semua 201, nomor unik tanpa lubang; 24 call-next serentak -> berurutan, hanya satu tiket `called`.
