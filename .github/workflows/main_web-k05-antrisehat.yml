@@ -1,0 +1,108 @@
+# Build dan deploy AntriSehat (Laravel) ke Azure App Service — Tugas Besar 2 K05.
+# Mengikuti pola workflow hasil Deployment Center, ditambah: test sebagai quality gate
+# dan build aset Vite (public/build tidak ikut repository).
+#
+# Prasyarat: secret repository AZURE_WEBAPP_PUBLISH_PROFILE berisi publish profile
+# Web App. Selama secret belum ada, job deploy dilewati (build + test tetap jalan).
+
+name: Build and deploy PHP app to Azure Web App - web-k05-antrisehat
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+env:
+  AZURE_WEBAPP_NAME: web-k05-antrisehat
+  PHP_VERSION: '8.3'
+  NODE_VERSION: '22'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: mbstring, pdo_mysql, pdo_sqlite, bcmath
+          coverage: none
+
+      - name: Install dependency (termasuk dev) untuk test
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Jalankan test (SQLite in-memory, lihat phpunit.xml)
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan test
+          rm .env
+
+      - name: Install dependency produksi
+        run: composer install --no-dev --prefer-dist --no-progress --no-interaction --optimize-autoloader
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Build aset Vite
+        run: |
+          npm ci
+          npm run build
+          rm -rf node_modules
+
+      - name: Zip artifact
+        run: zip -r -q release.zip . -x '.git/*' '.github/*' 'tests/*' 'docker/*' 'Dockerfile' 'compose.yaml' 'Jenkinsfile*' '.env*'
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: php-app
+          path: release.zip
+          retention-days: 3
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      contents: read
+    env:
+      PUBLISH_PROFILE: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+
+    steps:
+      - name: Cek secret publish profile
+        id: guard
+        run: |
+          if [ -z "$PUBLISH_PROFILE" ]; then
+            echo "::warning::Secret AZURE_WEBAPP_PUBLISH_PROFILE belum diisi; deploy dilewati."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download artifact
+        if: steps.guard.outputs.ready == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: php-app
+
+      - name: Unzip artifact
+        if: steps.guard.outputs.ready == 'true'
+        run: unzip -q release.zip && rm release.zip
+
+      - name: Deploy ke Azure Web App
+        if: steps.guard.outputs.ready == 'true'
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ env.AZURE_WEBAPP_NAME }}
+          slot-name: Production
+          package: .
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}

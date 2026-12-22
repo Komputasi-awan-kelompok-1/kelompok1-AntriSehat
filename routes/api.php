@@ -34,6 +34,8 @@ Route::middleware('staff')->group(function () {
 
     Route::get('queues', [QueueController::class, 'index']);
     Route::post('queues/call-next', [QueueController::class, 'callNext']);
+    // Dipanggil Azure Functions (Timer trigger) tiap 00.00 WIB — tantangan Azure K05.
+    Route::post('queues/reset-daily', [QueueController::class, 'resetDaily']);
     Route::patch('queues/{ticket}/finish', [QueueController::class, 'finish']);
     Route::patch('queues/{ticket}/cancel', [QueueController::class, 'cancel']);
 
